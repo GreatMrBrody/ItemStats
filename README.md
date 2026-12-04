@@ -5,6 +5,20 @@ how much was extracted, what broke, what was never found, and who caused the dam
 
 The player-facing description (features, keys, config, multiplayer) is in [thunderstore/README.md](thunderstore/README.md).
 
+## Screenshots
+
+**Summary after a level**
+
+![Summary after a level](screenshots/after-level.jpg)
+
+**Panel during a level (F8), updated after every extraction**
+
+![Panel during a level](screenshots/during-level.jpg)
+
+**Level start info**
+
+![Level start info](screenshots/level-start.jpg)
+
 ## Building
 
 Requirements: a recent .NET SDK, R.E.P.O. installed, and a Thunderstore Mod Manager profile with BepInExPack.

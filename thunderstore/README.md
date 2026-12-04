@@ -17,6 +17,20 @@ See what happened to the valuables in every level: how much you extracted, what 
 - Monster orbs and contents carried over from the previous level are listed separately and do not distort the totals.
 - Translated into every language the game supports, plus Czech.
 
+## Screenshots
+
+**Summary after a level**
+
+![Summary after a level](https://raw.githubusercontent.com/GreatMrBrody/ItemStats/main/screenshots/after-level.jpg)
+
+**Panel during a level (F8), updated after every extraction**
+
+![Panel during a level](https://raw.githubusercontent.com/GreatMrBrody/ItemStats/main/screenshots/during-level.jpg)
+
+**Level start info**
+
+![Level start info](https://raw.githubusercontent.com/GreatMrBrody/ItemStats/main/screenshots/level-start.jpg)
+
 ## Keys
 
 | Key | Action |
@@ -61,3 +75,7 @@ All keys can be changed in the config.
   one off a shelf) can be attributed to the wrong cause.
 - Mods that change the value of valuables in unusual ways can make the totals differ from the game's own.
 - Some multiplayer cases (players disconnecting, host migration) have not been fully tested yet. Please report problems.
+
+## Source code
+
+[github.com/GreatMrBrody/ItemStats](https://github.com/GreatMrBrody/ItemStats) (MIT license)
