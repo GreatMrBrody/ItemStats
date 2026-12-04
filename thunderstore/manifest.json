@@ -1,0 +1,9 @@
+{
+  "name": "ItemStats",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "End-of-level statistics of valuables: extracted, destroyed, damaged, not found, damage causes and per-player stats.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

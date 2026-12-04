@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>ItemStats</AssemblyName>
+    <RootNamespace>ItemStats</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Local paths (development only, not part of the published package) -->
+  <PropertyGroup>
+    <GamePath>C:\Data\Steam\steamapps\common\REPO</GamePath>
+    <GamePath Condition="!Exists('$(GamePath)')">C:\Program Files (x86)\Steam\steamapps\common\REPO</GamePath>
+    <ManagedPath>$(GamePath)\REPO_Data\Managed</ManagedPath>
+    <ProfilePath>$(APPDATA)\Thunderstore Mod Manager\DataFolder\REPO\profiles\ItemStats-dev</ProfilePath>
+    <BepInExCore>$(ProfilePath)\BepInEx\core</BepInExCore>
+    <PluginTarget>$(ProfilePath)\BepInEx\plugins\ItemStats</PluginTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(ManagedPath)\Assembly-CSharp.dll" Private="false" Publicize="true" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedPath)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedPath)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedPath)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(ManagedPath)\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(ManagedPath)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(ManagedPath)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="PhotonUnityNetworking" HintPath="$(ManagedPath)\PhotonUnityNetworking.dll" Private="false" />
+    <Reference Include="PhotonRealtime" HintPath="$(ManagedPath)\PhotonRealtime.dll" Private="false" />
+    <Reference Include="Photon3Unity3D" HintPath="$(ManagedPath)\Photon3Unity3D.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Makes the game's private/internal members accessible at compile time (no reflection) -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- After the build, copy the DLL into the test profile -->
+  <Target Name="CopyToProfile" AfterTargets="Build" Condition="Exists('$(ProfilePath)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginTarget)" />
+    <Message Importance="high" Text="ItemStats -> $(PluginTarget)" />
+  </Target>
+
+</Project>
