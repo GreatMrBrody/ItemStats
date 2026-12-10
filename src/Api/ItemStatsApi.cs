@@ -29,7 +29,7 @@ namespace ItemStats.Api
     {
         public readonly int InstanceId;
         public readonly string Name;
-        /// <summary>The game object; null once it has been destroyed or absorbed.</summary>
+        /// <summary>The game object; null once the game destroyed it (destroyed, extracted or absorbed by a box).</summary>
         public readonly ValuableObject Valuable;
         public readonly float OriginalValue;
         /// <summary>Total value lost so far.</summary>
@@ -79,7 +79,7 @@ namespace ItemStats.Api
         public static event Action LevelEnded;
         /// <summary>A valuable was picked up for the first time (info, actor number).</summary>
         public static event Action<ValuableInfo, int> Found;
-        /// <summary>A valuable lost value (info, amount lost, source, actor number or -1).</summary>
+        /// <summary>A valuable lost value (info, amount lost, source, actor number or -1). Also fires for orbs and bonus items: filter on IsOrb/IsBonus.</summary>
         public static event Action<ValuableInfo, float, DamageSource, int> Damaged;
         /// <summary>A valuable was extracted.</summary>
         public static event Action<ValuableInfo> Extracted;
@@ -116,31 +116,37 @@ namespace ItemStats.Api
 
         // ───────────── raising (internal, called by LevelTracker) ─────────────
 
-        internal static void RaiseLevelStarted() => Safe("LevelStarted", () => LevelStarted?.Invoke());
+        internal static void RaiseLevelStarted() => Safe("LevelStarted", LevelStarted);
 
-        internal static void RaiseLevelEnded() => Safe("LevelEnded", () => LevelEnded?.Invoke());
+        internal static void RaiseLevelEnded() => Safe("LevelEnded", LevelEnded);
 
         internal static void RaiseFound(ItemRecord r, int actor) =>
-            Safe("Found", () => Found?.Invoke(From(r), actor));
+            Safe("Found", Found, From(r), actor);
 
         internal static void RaiseDamaged(ItemRecord r, float amount, DamageCause cause) =>
-            Safe("Damaged", () => Damaged?.Invoke(From(r), amount, MapSource(cause), Actor(cause)));
+            Safe("Damaged", Damaged, From(r), amount, MapSource(cause), Actor(cause));
 
         internal static void RaiseExtracted(ItemRecord r) =>
-            Safe("Extracted", () => Extracted?.Invoke(From(r)));
+            Safe("Extracted", Extracted, From(r));
 
         internal static void RaiseDestroyed(ItemRecord r, DamageCause cause) =>
-            Safe("Destroyed", () => Destroyed?.Invoke(From(r), MapSource(cause), Actor(cause)));
+            Safe("Destroyed", Destroyed, From(r), MapSource(cause), Actor(cause));
 
-        private static void Safe(string name, Action raise)
+        /// <summary>Invokes every subscriber separately, so one throwing does not skip the rest.</summary>
+        private static void Safe(string name, Delegate handlers, params object[] args)
         {
-            try
+            if (handlers == null)
+                return;
+            foreach (var handler in handlers.GetInvocationList())
             {
-                raise();
-            }
-            catch (Exception e)
-            {
-                Plugin.Log.LogError($"ItemStatsApi.{name} subscriber threw: {e}");
+                try
+                {
+                    handler.DynamicInvoke(args);
+                }
+                catch (Exception e)
+                {
+                    Plugin.Log.LogError($"ItemStatsApi.{name} subscriber threw: {(e.InnerException ?? e)}");
+                }
             }
         }
     }
