@@ -56,6 +56,13 @@ namespace ItemStats.Tracking
         /// <summary>The data was already reported at the end of the level.</summary>
         private static bool _finished;
 
+        /// <summary>LevelStarted was already raised for the current data.</summary>
+        private static bool _startedRaised;
+
+        internal static bool HasData => Items.Count > 0;
+
+        internal static IEnumerable<ItemRecord> AllRecords() => Items.Values;
+
         /// <summary>Cause of the BreakRPC currently running. DestroyObject is called inside it.</summary>
         internal static DamageCause? CurrentBreakCause;
 
@@ -84,6 +91,12 @@ namespace ItemStats.Tracking
                 IsOrb = IsEnemyOrb(valuable),
             };
             Items.Add(id, record);
+
+            if (!_startedRaised)
+            {
+                _startedRaised = true;
+                Api.ItemStatsApi.RaiseLevelStarted();
+            }
 
             if (record.IsBonus)
                 Plugin.Log.LogDebug($"Bonus item (not counted): {record.Name} ${record.OriginalValue:N0}");
@@ -127,11 +140,13 @@ namespace ItemStats.Tracking
             LevelStats.Publish(stats);
             _finished = true;
             Network.StatsSync.Send(stats);
+            Api.ItemStatsApi.RaiseLevelEnded();
         }
 
         public static void Reset()
         {
             _finished = false;
+            _startedRaised = false;
             Items.Clear();
             PlayerNames.Clear();
             DamageByCause.Clear();
@@ -190,6 +205,7 @@ namespace ItemStats.Tracking
                 record.FirstGrabber = id;
                 if (EventsOn)
                     LogEvent(valuable, $"first picked up by {PlayerName(id)}");
+                Api.ItemStatsApi.RaiseFound(record, id);
             }
         }
 
@@ -321,6 +337,7 @@ namespace ItemStats.Tracking
                 return;
 
             record.Damage += amount;
+            Api.ItemStatsApi.RaiseDamaged(record, amount, cause);
             // Causes only for regular valuables, so they add up to the "Damaged" total.
             if (!record.Counted)
                 return;
@@ -372,6 +389,7 @@ namespace ItemStats.Tracking
             record.Fate = ItemFate.Destroyed;
             if (EventsOn)
                 LogEvent(valuable, $"DESTROYED ({Describe(cause)})");
+            Api.ItemStatsApi.RaiseDestroyed(record, cause);
         }
 
         public static void OnExtracted(int instanceId, float value)
@@ -384,6 +402,7 @@ namespace ItemStats.Tracking
             ExtractionCount++;
             if (EventsOn)
                 Plugin.Log.LogInfo($"[event] {record.Name}: extracted for ${value:N0}");
+            Api.ItemStatsApi.RaiseExtracted(record);
         }
 
         // ───────────────────────── reporting ─────────────────────────

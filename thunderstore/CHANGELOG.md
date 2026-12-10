@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Public read-only API (`ItemStats.Api.ItemStatsApi`) for other mods. No change for players.
+
 ## 1.0.0
 
 First public release.

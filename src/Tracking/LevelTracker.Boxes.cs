@@ -58,6 +58,7 @@ namespace ItemStats.Tracking
             {
                 item.Fate = ItemFate.Extracted;
                 item.ExtractedValue = item.BoxValue * factor;
+                Api.ItemStatsApi.RaiseExtracted(item);
             }
             TransferredExtracted += transferred;
             ExtractionCount++;
@@ -82,6 +83,7 @@ namespace ItemStats.Tracking
             {
                 AddLoss(item, item.BoxValue, cause);
                 item.Fate = ItemFate.Destroyed;
+                Api.ItemStatsApi.RaiseDestroyed(item, cause);
             }
 
             if (EventsOn)

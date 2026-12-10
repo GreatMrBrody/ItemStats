@@ -43,6 +43,14 @@ Any path can be overridden on the command line, e.g. `dotnet build -p:GamePath="
 
 The statistics are computed only on the host. Clients with the mod receive them over Photon events 176 and 177.
 
+## For mod authors
+
+ItemStats exposes a read-only API in `ItemStats.Api.ItemStatsApi` (`Version = 1`), host side only:
+
+- `IsTracking`, `GetValuables()` returns snapshots (`ValuableInfo`) of all tracked valuables.
+- Events: `LevelStarted`, `LevelEnded`, `Found`, `Damaged`, `Extracted`, `Destroyed`.
+- Subscriber exceptions are caught and logged. Reference `ItemStats.dll` and add a BepInEx dependency on ItemStats.
+
 ## License
 
 [MIT](LICENSE)

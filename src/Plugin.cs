@@ -13,7 +13,7 @@ namespace ItemStats
     {
         public const string PluginGuid = "ItemStats";
         public const string PluginName = "ItemStats";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.1.0";
 
         internal static ManualLogSource Log;
         private Harmony _harmony;
