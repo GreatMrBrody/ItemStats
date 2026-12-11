@@ -29,7 +29,7 @@ namespace ItemStats.Api
     {
         public readonly int InstanceId;
         public readonly string Name;
-        /// <summary>The game object; null once the game destroyed it (destroyed, extracted or absorbed by a box).</summary>
+        /// <summary>The game object, or null if it no longer exists when the snapshot is taken. The reference is never cleared by the mod, so a snapshot from an event raised before the game removes the object (extracted, destroyed, absorbed by a box) can still hold it, and it then becomes a destroyed Unity object later: check it with Unity's null check before use.</summary>
         public readonly ValuableObject Valuable;
         public readonly float OriginalValue;
         /// <summary>Total value lost so far.</summary>
